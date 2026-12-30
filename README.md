@@ -50,6 +50,8 @@ In production, replace `http://localhost:8080` with your `SITE_URL`. The address
 
 For a public deployment, also add a webhook for the `payment.captured` event with the address `<SITE_URL>/api/payments/webhook/`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`. It confirms a booking even if the customer closes the tab right after paying.
 
+Refunds are paid from your Razorpay balance, and Razorpay keeps a fee from each payment. In a new test account the first refund can therefore stay "in progress" until another test payment tops up the balance; then run the `retry_refunds` command below.
+
 Without keys, free sessions work and paid ones show a message that payments aren't set up.
 
 ## Demo flow
