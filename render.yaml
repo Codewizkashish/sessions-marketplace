@@ -5,7 +5,7 @@ services:
     name: sangam-sessions
     runtime: docker
     plan: free
-    region: singapore
+    region: frankfurt # close to the Supabase project (Zurich)
     dockerfilePath: ./deploy/render/Dockerfile
     dockerContext: .
     healthCheckPath: /api/health/

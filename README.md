@@ -138,7 +138,7 @@ Caddy obtains and renews the HTTPS certificate. Production mode turns off debug 
 
 This runs the app without a server of your own. Django serves the frontend from a single container (`deploy/render/Dockerfile`), and Supabase provides PostgreSQL and S3 storage.
 
-1. In [Supabase](https://supabase.com/dashboard), create a project. Turn the **Data API** off: the app doesn't use it, and it would expose the tables.
+1. In [Supabase](https://supabase.com/dashboard), create a project in a region near the one in `render.yaml` (Frankfurt). Turn the **Data API** off: the app doesn't use it, and it would expose the tables.
 2. Under **Storage**, create a **public** bucket called `media`. In the S3 settings, create an access key.
 3. In [Render](https://dashboard.render.com/), choose **New**, then **Blueprint**, and select this repository. Fill in the values it asks for:
 
