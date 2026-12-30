@@ -3,6 +3,7 @@ import hmac
 import json
 import threading
 from datetime import timedelta
+from io import StringIO
 
 import responses
 from django.db import connection
@@ -173,7 +174,9 @@ class PaymentTests(BaseTest):
         booking.refresh_from_db()
         self.assertEqual((booking.status, booking.payment_status), ("cancelled", "refund_pending"))
         self.http.upsert("POST", f"{API}/payments/pay_1/refund", json={})
-        call_command("retry_refunds", verbosity=0)
+        output = StringIO()
+        call_command("retry_refunds", stdout=output)
+        self.assertIn("still pending: 0", output.getvalue())
         booking.refresh_from_db()
         self.assertEqual(booking.payment_status, "refunded")
 

@@ -11,4 +11,4 @@ class Command(BaseCommand):
         pending = Booking.objects.filter(payment_status=Booking.Payment.REFUND_PENDING)
         for booking in pending:
             process_refund(booking)
-        self.stdout.write(f"Refunds still pending: {pending.count()}")
+        self.stdout.write(f"Refunds still pending: {pending.all().count()}")
