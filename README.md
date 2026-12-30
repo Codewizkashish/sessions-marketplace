@@ -79,7 +79,7 @@ Only Nginx is reachable from outside. Everything shares one origin, so the same 
 | `backend/bookings` | Bookings, seat rules (`services.py`), Razorpay |
 | `backend/core` | Image handling, rate limiting, permissions, shared helpers |
 | `frontend/src` | `pages/`, `components/`, API client (`api.ts`), sign-in state (`auth.tsx`) |
-| `nginx/`, `deploy/` | Reverse proxy, and HTTPS for production |
+| `nginx/`, `deploy/` | Reverse proxy, HTTPS for production, and the Render container |
 
 ### Design decisions
 
@@ -133,3 +133,23 @@ The script installs Docker if needed, creates `.env` with random secrets, starts
 To update later, run `git pull` and then the script again. Your `.env` and data are kept.
 
 Caddy obtains and renews the HTTPS certificate. Production mode turns off debug mode and demo accounts, and refuses to start without the required secrets. Example sessions are created unless you set `SEED_DEMO_DATA=false` in `.env`.
+
+### Free hosting (Render and Supabase)
+
+This runs the app without a server of your own. Django serves the frontend from a single container (`deploy/render/Dockerfile`), and Supabase provides PostgreSQL and S3 storage.
+
+1. In [Supabase](https://supabase.com/dashboard), create a project. Turn the **Data API** off: the app doesn't use it, and it would expose the tables.
+2. Under **Storage**, create a **public** bucket called `media`. In the S3 settings, create an access key.
+3. In [Render](https://dashboard.render.com/), choose **New**, then **Blueprint**, and select this repository. Fill in the values it asks for:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Supabase **Connect**, **Session pooler** address, with your password filled in |
+| `S3_ENDPOINT_URL`, `S3_REGION` | From the Supabase S3 settings |
+| `S3_ACCESS_KEY`, `S3_SECRET_KEY` | The access key from step 2 |
+| `S3_PUBLIC_URL` | `https://<project-ref>.supabase.co/storage/v1/object/public/media` |
+| `GITHUB_...`, `RAZORPAY_...` | The same keys as in `.env` |
+
+4. Add `https://<your-service>.onrender.com/auth/callback/github` to the redirect addresses of the OAuth app.
+
+The free Render service sleeps after 15 minutes without visitors and takes about a minute to wake. Supabase pauses a free project after a week without activity.
