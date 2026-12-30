@@ -7,7 +7,7 @@ from PIL import Image, ImageOps
 from rest_framework import serializers
 
 ALLOWED_FORMATS = ("JPEG", "PNG", "WEBP")
-MAX_PIXELS = 40_000_000
+MAX_PIXELS = 25_000_000  # keeps decoding within a 512 MB server
 
 
 def clean_image(upload, max_size):
