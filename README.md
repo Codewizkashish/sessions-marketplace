@@ -2,6 +2,8 @@
 
 People sign in with Google or GitHub, browse live sessions and book a seat. Creators publish sessions and see who has booked. Paid sessions go through Razorpay in test mode.
 
+**Live site:** <https://sangam-sessions.onrender.com> (free hosting: after a quiet period the first visit takes about a minute)
+
 **Stack:** React (Vite, TypeScript), Django + Django REST Framework, PostgreSQL, Redis, MinIO, Nginx, Docker Compose.
 
 ## Run it
