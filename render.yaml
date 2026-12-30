@@ -12,6 +12,8 @@ services:
     envVars:
       - { key: SECRET_KEY, generateValue: true }
       - { key: SEED_DEMO_DATA, value: "true" }
+      # Render adds two addresses of its own after the visitor's.
+      - { key: NUM_PROXIES, value: "3" }
       - { key: DATABASE_URL, sync: false }
       - { key: PGSSLMODE, value: require }
       - { key: S3_ENDPOINT_URL, sync: false }
