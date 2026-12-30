@@ -29,5 +29,12 @@ CONTENT_SECURITY_POLICY = (
 def frontend(request):
     """Serve the built single-page app where there is no Nginx in front."""
     page = Path(settings.FRONTEND_DIR, "index.html").read_bytes()
-    headers = {"Cache-Control": "no-cache", "Content-Security-Policy": CONTENT_SECURITY_POLICY}
+    headers = {
+        "Cache-Control": "no-cache",
+        "Content-Security-Policy": CONTENT_SECURITY_POLICY,
+        # Django's default, "same-origin", cuts Razorpay off from the bank window it
+        # opens, which then stays blank.
+        "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+    }
     return HttpResponse(page, headers=headers)
