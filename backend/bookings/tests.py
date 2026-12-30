@@ -166,8 +166,10 @@ class PaymentTests(BaseTest):
         self.payment()
         booking = self.start()
         self.verify(booking)
-        self.http.upsert("POST", f"{API}/payments/pay_1/refund", status=500)
-        self.as_creator.post(f"/api/creator/sessions/{self.session.id}/cancel/")
+        self.http.upsert("POST", f"{API}/payments/pay_1/refund", status=400, body="low balance")
+        with self.assertLogs("bookings.razorpay", "WARNING") as logs:
+            self.as_creator.post(f"/api/creator/sessions/{self.session.id}/cancel/")
+        self.assertIn("low balance", logs.output[0])
         booking.refresh_from_db()
         self.assertEqual((booking.status, booking.payment_status), ("cancelled", "refund_pending"))
         self.http.upsert("POST", f"{API}/payments/pay_1/refund", json={})

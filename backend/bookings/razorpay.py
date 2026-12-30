@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import logging
 
 import requests
 from django.conf import settings
@@ -9,6 +10,7 @@ from django.conf import settings
 from core.exceptions import PaymentGatewayError
 
 API = "https://api.razorpay.com/v1"
+logger = logging.getLogger(__name__)
 
 
 def is_configured():
@@ -27,6 +29,10 @@ def _call(method, path, payload=None):
         response.raise_for_status()
         return response.json()
     except (requests.RequestException, ValueError) as exc:
+        # Razorpay explains a refusal in the body, which the exception leaves out.
+        reply = getattr(exc, "response", None)
+        detail = reply.text[:500] if reply is not None else exc
+        logger.warning("Razorpay %s %s failed: %s", method, path, detail)
         raise PaymentGatewayError from exc
 
 
