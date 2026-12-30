@@ -11,8 +11,8 @@ class Command(BaseCommand):
     help = "Create the local MinIO bucket and allow anonymous reads of its objects."
 
     def handle(self, *args, **options):
-        if not settings.S3_ENDPOINT_URL:
-            self.stdout.write("No S3_ENDPOINT_URL set: assuming the bucket is managed elsewhere.")
+        if not (settings.S3_ENDPOINT_URL and settings.S3_MANAGE_BUCKET):
+            self.stdout.write("The image bucket is managed elsewhere.")
             return
         client = default_storage.connection.meta.client
         name = settings.S3_BUCKET

@@ -27,7 +27,8 @@ if not DEBUG and (SECRET_KEY == INSECURE_KEY or len(SECRET_KEY) < 32):
     raise ImproperlyConfigured("Set SECRET_KEY to a random value of at least 32 characters.")
 
 # Public origin of the whole app (frontend and API share it through Nginx).
-SITE_URL = env("SITE_URL", "http://localhost:8080").rstrip("/")
+# Render provides its address by itself.
+SITE_URL = env("SITE_URL", env("RENDER_EXTERNAL_URL", "http://localhost:8080")).rstrip("/")
 IS_HTTPS = SITE_URL.startswith("https://")
 
 ALLOWED_HOSTS = [urlsplit(SITE_URL).hostname, "localhost", "127.0.0.1", "backend"]
@@ -136,8 +137,17 @@ STORAGES = {
     },
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
+# Off when the bucket is created by hand, as on Supabase.
+S3_MANAGE_BUCKET = env_bool("S3_MANAGE_BUCKET", True)
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
+
+# Set only where Django serves the built frontend itself (deploy/render).
+FRONTEND_DIR = env("FRONTEND_DIR")
+if FRONTEND_DIR:
+    WHITENOISE_ROOT = FRONTEND_DIR
+    # Vite puts a content hash in these file names, so they never change.
+    WHITENOISE_IMMUTABLE_FILE_TEST = lambda path, url: url.startswith("/assets/")  # noqa: E731
 
 # --- API ---
 REST_FRAMEWORK = {
@@ -160,8 +170,9 @@ REST_FRAMEWORK = {
         "upload": "30/hour",
         "webhook": "300/min",
     },
-    # Nginx overwrites X-Forwarded-For with the real client address.
-    "NUM_PROXIES": 1,
+    # Which X-Forwarded-For entry, counted from the end, is the visitor. Our Nginx
+    # sends exactly one.
+    "NUM_PROXIES": int(env("NUM_PROXIES", "1")),
 }
 
 SIMPLE_JWT = {
