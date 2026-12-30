@@ -37,10 +37,10 @@ One provider is enough. The sign-in page shows a button for each provider that h
 
 1. Open [Developer settings, OAuth Apps](https://github.com/settings/developers) and choose **New OAuth App**.
 2. Homepage URL: `http://localhost:8080`
-3. Authorization callback URL: `http://localhost:8080/auth/callback/github`
+3. Redirect URI: `http://localhost:8080/auth/callback/github` (leave wildcard matching and device flow off)
 4. Generate a client secret and copy both values to `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env`.
 
-In production, replace `http://localhost:8080` with your `SITE_URL`. The addresses must match exactly. For GitHub, create a second OAuth app for production.
+In production, replace `http://localhost:8080` with your `SITE_URL`. The addresses must match exactly. Both Google and GitHub accept several addresses, so one client can serve local and production use.
 
 ## Payments (Razorpay test mode)
 
