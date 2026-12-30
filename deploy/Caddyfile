@@ -1,0 +1,5 @@
+# Gets and renews an HTTPS certificate for the domain in SITE_URL automatically.
+{$SITE_URL} {
+	encode gzip
+	reverse_proxy nginx:80
+}
